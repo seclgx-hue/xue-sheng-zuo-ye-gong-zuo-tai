@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>作业花园大作战 · 学生作业工作台</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --sky1:#bfe8ff;--sky2:#e8f7ff;--grass:#7ed957;--grass2:#5cb85c;--sun:#ffb703;
+    --ink:#23401f;--muted:#5b7263;--card:#ffffff;--line:#d9ecd2;--red:#e4572e;
+    --blue:#2a9d8f;--purple:#7b5ea7;--radius:18px;
+    --shadow:0 4px 14px rgba(35,64,31,.12);
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    color:var(--ink);font-size:17px;line-height:1.5;
+    background:linear-gradient(180deg,var(--sky1) 0,var(--sky2) 260px,#f4fbf0 520px);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:none;border-radius:14px;min-height:44px;padding:10px 18px;font-weight:700;transition:transform .08s}
+  button:active{transform:scale(.96)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--grass2);color:#fff;box-shadow:0 3px 0 #3e8e41}
+  .btn-sun{background:var(--sun);color:#5a3b00;box-shadow:0 3px 0 #d99a00}
+  .btn-soft{background:#eef7e8;color:var(--ink);border:2px solid var(--line)}
+  .btn-danger{background:#fdecea;color:var(--red);border:2px solid #f5c6bb}
+  .btn-blue{background:var(--blue);color:#fff;box-shadow:0 3px 0 #1f7a6f}
+  input[type=text],input[type=number],input[type=time],input[type=password],select,textarea{
+    border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-height:44px;width:100%;
+  }
+  input:focus,select:focus,textarea:focus{outline:3px solid #bfe3b4;border-color:var(--grass2)}
+  label{font-weight:700}
+  .wrap{max-width:960px;margin:0 auto;padding:14px 14px 30px}
+  /* ---------- header ---------- */
+  .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .brand{font-size:26px;font-weight:900;letter-spacing:.5px}
+  .brand .sub{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+  .stat-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:6px;min-height:40px}
+  .chip.sun{background:#fff7dd;border-color:#ffe08a}
+  /* ---------- nav ---------- */
+  .nav{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px}
+  .nav button{background:#fff;border:2px solid var(--line);font-size:15px;padding:8px 2px;border-radius:14px}
+  .nav button.active{background:var(--grass2);color:#fff;border-color:var(--grass2)}
+  .nav .badge{background:var(--red);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;margin-left:2px}
+  @media(max-width:640px){.nav{grid-template-columns:repeat(4,1fr)}.brand{font-size:22px}}
+  /* ---------- cards ---------- */
+  .card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+  .card h2{margin:0 0 12px;font-size:21px}
+  .card h3{margin:18px 0 8px;font-size:18px}
+  .muted{color:var(--muted);font-size:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grow{flex:1;min-width:140px}
+  /* ---------- battlefield ---------- */
+  .field{position:relative;border-radius:var(--radius);overflow:hidden;border:3px solid #a8dd97;
+    background:linear-gradient(180deg,#aee3ff 0 42%,#8fe06a 42% 100%);min-height:270px}
+  .field .sun-deco{position:absolute;top:10px;right:16px;font-size:44px;animation:spinSlow 24s linear infinite}
+  .field .cloud{position:absolute;font-size:34px;opacity:.9;animation:drift 26s linear infinite alternate}
+  @keyframes spinSlow{to{transform:rotate(360deg)}}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(46px)}}
+  .lawn{position:absolute;left:12px;bottom:14px;display:grid;grid-template-columns:repeat(4,54px);gap:6px}
+  .plot{width:54px;height:54px;border-radius:12px;background:rgba(255,255,255,.28);border:2px dashed rgba(255,255,255,.65);
+    display:flex;align-items:center;justify-content:center;font-size:34px;position:relative}
+  .plot .hp{position:absolute;bottom:-2px;right:2px;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  .pet-guard{position:absolute;bottom:16px;font-size:58px;transition:left 1s ease;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+  .pet-guard.happy{animation:hop .55s ease 2}
+  .pet-guard.tired{filter:grayscale(.5) drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+  @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-20px) rotate(-6deg)}}
+  .zombie{position:absolute;bottom:14px;font-size:62px;transition:left 1.2s ease;animation:wobble 1s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+  @keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-3px)}}
+  .zombie.defeated{opacity:.25;filter:grayscale(1)}
+  .field-label{position:absolute;top:10px;left:12px;background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+  @media(max-width:640px){
+    .lawn{grid-template-columns:repeat(4,44px);left:8px}
+    .plot{width:44px;height:44px;font-size:27px}
+    .pet-guard{font-size:46px}.zombie{font-size:50px}.field{min-height:240px}
+  }
+  .bar{height:16px;background:#e6f2df;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .bar>i{display:block;height:100%;border-radius:999px;transition:width .8s ease}
+  .bar.zombie-bar>i{background:linear-gradient(90deg,#a8dd97,#ffb703,#e4572e)}
+  .bar.full>i{background:#f4a259}.bar.mood>i{background:#ef6f9c}
+  .bar-row{display:grid;grid-template-columns:92px 1fr 52px;gap:10px;align-items:center;margin:8px 0;font-weight:700;font-size:15px}
+  /* ---------- tasks ---------- */
+  .task{display:flex;gap:12px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:16px;margin-bottom:10px;background:#fcfff9}
+  .task.done{opacity:.62;background:#f1f6ee}
+  .task .t-emoji{font-size:30px}
+  .task .t-name{font-weight:800;font-size:18px}
+  .task.done .t-name{text-decoration:line-through}
+  .task .t-reward{color:#b97e00;font-weight:800;font-size:14px}
+  .task button{min-width:104px;font-size:16px}
+  .check-pop{animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+  /* ---------- shop / dex / rewards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .item{border:2px solid var(--line);border-radius:16px;padding:14px;background:#fcfff9;text-align:center}
+  .item .big{font-size:52px;line-height:1.15}
+  .item .name{font-weight:900;font-size:18px}
+  .item .price{color:#b97e00;font-weight:900}
+  .item button{width:100%;margin-top:10px}
+  .owned-tag{display:inline-block;background:#e6f5dd;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
+  /* ---------- records ---------- */
+  .record{display:flex;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line);align-items:baseline}
+  .record:last-child{border-bottom:none}
+  .record time{color:var(--muted);font-size:13px;white-space:nowrap}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;text-align:center}
+  .stats-grid .num{font-size:28px;font-weight:900}
+  /* ---------- setup ---------- */
+  .steps{display:flex;gap:8px;margin-bottom:16px}
+  .steps span{flex:1;text-align:center;padding:8px 2px;border-radius:999px;background:#e6f2df;font-weight:800;font-size:14px;color:var(--muted)}
+  .steps span.on{background:var(--grass2);color:#fff}
+  .pet-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+  .pet-pick button{background:#fcfff9;border:3px solid var(--line);border-radius:18px;padding:16px 6px;font-size:16px}
+  .pet-pick button .big{font-size:56px;display:block}
+  .pet-pick button.sel{border-color:var(--sun);background:#fff7dd}
+  .tpl-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+  .tpl-row label{display:flex;gap:8px;align-items:center;flex:1;min-width:180px;min-height:44px;cursor:pointer}
+  .tpl-row input[type=checkbox]{width:26px;height:26px;accent-color:var(--grass2)}
+  .tpl-row input[type=text]{flex:1;min-width:120px}
+  .tpl-row input[type=number]{width:86px}
+  /* ---------- forms / parent ---------- */
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .switch-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .switch-row:last-child{border-bottom:none}
+  .switch{position:relative;width:58px;height:34px;flex:none}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+  .switch i{position:absolute;inset:0;background:#cfdcc9;border-radius:999px;transition:.2s;pointer-events:none}
+  .switch i:after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .switch input:checked+i{background:var(--grass2)}
+  .switch input:checked+i:after{left:28px}
+  .edit-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
+  .edit-row input[type=text]{flex:1;min-width:140px}
+  .edit-row input[type=number]{width:96px}
+  /* ---------- pomodoro ---------- */
+  .pomo{text-align:center}
+  .pomo .clock{font-size:76px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+  .pomo .phase{font-size:20px;font-weight:900}
+  @media(max-width:640px){.pomo .clock{font-size:58px}}
+  /* ---------- toast / modal / fx ---------- */
+  #toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);
+    background:#23401f;color:#fff;padding:13px 22px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:92vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .modal-bg{position:fixed;inset:0;background:rgba(20,40,18,.5);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+  .modal-bg.show{display:flex}
+  .modal{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  .modal h3{margin:0 0 10px;font-size:20px}
+  .fly-sun{position:fixed;font-size:34px;z-index:95;pointer-events:none;transition:all .9s cubic-bezier(.3,-0.2,.4,1)}
+  .confetti{position:fixed;top:-14px;z-index:96;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+  .footer{text-align:center;color:var(--muted);font-size:14px;margin-top:18px}
+  .pending{border:2px dashed #ffe08a;background:#fffaf0;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast" role="status"></div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+
+<script>
+"use strict";
+/* ============================================================
+   作业花园大作战 — 单文件学生作业工作台
+   双击用 Edge/Chrome 打开即可使用；数据存浏览器 localStorage。
+   ============================================================ */
+var LS_KEY = "zuoye-huayuan-v1";
+var memoryFallback = null, storageOK = true;
+var store = {
+  get: function(){ try{ return localStorage.getItem(LS_KEY); }catch(e){ storageOK=false; return memoryFallback; } },
+  set: function(v){ try{ localStorage.setItem(LS_KEY, v); }catch(e){ storageOK=false; memoryFallback=v; } },
+  clear: function(){ try{ localStorage.removeItem(LS_KEY); }catch(e){ memoryFallback=null; } }
+};
+
+var PETS = [
+  {type:"dog",    name:"小狗",   emoji:"🐶"},
+  {type:"cat",    name:"小猫",   emoji:"🐱"},
+  {type:"rabbit", name:"小兔子", emoji:"🐰"},
+  {type:"dragon", name:"小火龙", emoji:"🐲"}
+];
+var PLANTS = [
+  {id:"sunflower", name:"阳光花", emoji:"🌻", price:50,  desc:"每天清晨自动产出 10 阳光。"},
+  {id:"nutwall",   name:"坚果墙", emoji:"🥜", price:50,  desc:"耐久 3 次，僵尸来了先啃它，保护其他植物。"},
+  {id:"cactus",    name:"仙人掌", emoji:"🌵", price:70,  desc:"浑身是刺，僵尸逼近速度减半。"},
+  {id:"tulip",     name:"郁金香", emoji:"🌷", price:40,  desc:"香香的，每天让宠物精神 +10。"},
+  {id:"mushroom",  name:"小蘑菇", emoji:"🍄", price:60,  desc:"会喷孢子，僵尸再慢 20%，和仙人掌叠加。"},
+  {id:"tree",      name:"大树",   emoji:"🌳", price:150, desc:"花园的守护者，每天产出 20 阳光。"}
+];
+var PRAISES = [
+  "太棒了，僵尸被顶回去了！","好样的，花园更安全啦！","宠物为你骄傲！",
+  "专注的小园丁，继续加油！","阳光到账，僵尸后退！","这一项拿下，离胜利更近了！"
+];
+var TASK_EMOJIS = ["📚","✏️","🔢","📖","🗣️","🎨","🧮","🌍"];
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function todayStr(d){ d = d || new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function petOf(type){ for(var i=0;i<PETS.length;i++) if(PETS[i].type===type) return PETS[i]; return PETS[0]; }
+function plantOf(id){ for(var i=0;i<PLANTS.length;i++) if(PLANTS[i].id===id) return PLANTS[i]; return PLANTS[0]; }
+
+function defaultState(){
+  return {
+    version:1, setupDone:false, date:todayStr(), lastSeen:Date.now(),
+    child:{name:"", streak:0, lastCheckinDate:""},
+    pet:{type:"dog", name:"", fullness:80, mood:80},
+    sunshine:100,
+    tasks:[], taskTemplates:[
+      {id:uid(), name:"语文背诵", reward:30},
+      {id:uid(), name:"口算 20 题", reward:30},
+      {id:uid(), name:"阅读 20 分钟", reward:30},
+      {id:uid(), name:"英语朗读", reward:30},
+      {id:uid(), name:"练字一页", reward:30}
+    ],
+    garden:new Array(12).fill(null),
+    rewards:[
+      {id:uid(), name:"看 30 分钟电视", emoji:"📺", price:100},
+      {id:uid(), name:"买一包零食", emoji:"🍪", price:100},
+      {id:uid(), name:"周末去公园玩", emoji:"🏞️", price:300},
+      {id:uid(), name:"选一本新书", emoji:"📕", price:500}
+    ],
+    redemptions:[],
+    zombie:{retreat:0, maxToday:0, gentleWarned:false},
+    settings:{pin:"1234", startTime:"17:00", endTime:"20:00", gentleMode:false, parentConfirm:false, sound:true, pomoFocus:25, pomoBreak:5},
+    stats:{completed:0, earned:0},
+    bonusDate:"", records:[]
+  };
+}
+
+var S = null;              // 全局状态
+var view = "home";         // home|shop|rewards|pomo|dex|records|parent
+var parentUnlocked = false;
+var setup = null;          // 建花园向导临时状态
+
+function save(){ S.lastSeen = Date.now(); store.set(JSON.stringify(S)); }
+function load(){
+  var raw = store.get();
+  if(raw){ try{ S = JSON.parse(raw); }catch(e){ S = null; } }
+  if(!S || typeof S !== "object" || !S.settings){ S = defaultState(); }
+  // 兼容补字段
+  var d = defaultState();
+  for(var k in d){ if(S[k]===undefined) S[k]=d[k]; }
+  if(!Array.isArray(S.garden) || S.garden.length!==12) S.garden = new Array(12).fill(null);
+}
+function record(icon, text){
+  S.records.unshift({time:new Date().toISOString(), icon:icon, text:text});
+  if(S.records.length>120) S.records.length = 120;
+}
+function fmtTime(iso){
+  var d = new Date(iso);
+  return (d.getMonth()+1)+"月"+d.getDate()+"日 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+function dateLabel(){
+  var d = new Date(), wk = ["日","一","二","三","四","五","六"][d.getDay()];
+  return (d.getMonth()+1)+"月"+d.getDate()+"日 星期"+wk;
+}
+
+/* ---------- 跨天结算 & 宠物衰减 ---------- */
+function crossDay(){
+  var today = todayStr();
+  if(!S.setupDone){ S.date = today; return; }
+  // 宠物随时间衰减：每小时 -2
+  var hours = (Date.now() - (S.lastSeen||Date.now()))/3600000;
+  if(hours > 0.05){
+    var decay = Math.floor(hours*2);
+    if(decay>0){
+      S.pet.fullness = clamp(S.pet.fullness-decay,0,100);
+      S.pet.mood = clamp(S.pet.mood-decay,0,100);
+    }
+  }
+  if(S.date !== today){
+    var days = Math.max(1, Math.round((new Date(today) - new Date(S.date))/86400000));
+    var produceDays = Math.min(days,7);
+    var sunflowers=0, trees=0, tulips=0;
+    S.garden.forEach(function(g){ if(!g) return;
+      if(g.plantId==="sunflower") sunflowers++;
+      if(g.plantId==="tree") trees++;
+      if(g.plantId==="tulip") tulips++;
+    });
+    var gain = (sunflowers*10 + trees*20) * produceDays;
+    if(gain>0){ S.sunshine += gain; record("🌻","新的一天！植物产出了 "+gain+" 阳光"); }
+    if(tulips>0) S.pet.mood = clamp(S.pet.mood + tulips*10, 0, 100);
+    // 连续打卡结算：昨天没打卡且今天还没打卡 -> 断签
+    var y = new Date(); y.setDate(y.getDate()-1);
+    if(S.child.lastCheckinDate !== todayStr(y) && S.child.lastCheckinDate !== today){
+      if(S.child.streak>0) record("🔥","连续打卡中断了，今天重新开始积累吧");
+      S.child.streak = 0;
+    }
+    // 按模板生成今日作业
+    S.tasks = S.taskTemplates.map(function(t){ return {id:uid(), name:t.name, reward:t.reward, status:"pending", date:today}; });
+    S.zombie = {retreat:0, maxToday:0, gentleWarned:false};
+    S.stats = {completed:0, earned:0};
+    S.date = today;
+    record("🌅","新的一天开始啦，今日作业已准备好");
+  }
+}
+
+/* ---------- 僵尸进度 ---------- */
+function zombieProgress(){
+  var total = S.tasks.length;
+  if(total===0) return 0;
+  var remaining = S.tasks.filter(function(t){return t.status!=="done";}).length;
+  if(remaining===0) return 0;
+  var now = new Date();
+  function parseHM(hm){ var p=String(hm).split(":"); var d=new Date(); d.setHours(+p[0]||0,+p[1]||0,0,0); return d.getTime(); }
+  var start = parseHM(S.settings.startTime), end = parseHM(S.settings.endTime);
+  if(end<=start) end = start + 3600000;
+  var timeP = clamp((now.getTime()-start)/(end-start), 0, 1);
+  var coef = 0.5 + 0.5*(remaining/total);       // 未完成越多走得越快
+  var slow = 1;
+  var hasCactus = S.garden.some(function(g){return g&&g.plantId==="cactus";});
+  var hasMushroom = S.garden.some(function(g){return g&&g.plantId==="mushroom";});
+  if(hasCactus) slow *= 0.5;
+  if(hasMushroom) slow *= 0.8;
+  var p = clamp(timeP*coef*slow - (S.zombie.retreat||0), 0, 1);
+  if(p > (S.zombie.maxToday||0)) S.zombie.maxToday = p;
+  return p;
+}
+function zombieCheck(announce){
+  if(!S.setupDone) return;
+  var p = zombieProgress();
+  if(p < 1) return;
+  if(S.settings.gentleMode){
+    if(!S.zombie.gentleWarned){
+      S.zombie.gentleWarned = true;
+      record("🧟","僵尸走到花园门口啦（温和模式，不惩罚）");
+      if(announce) toast("🧟 僵尸到门口啦，快写作业把它顶回去！");
+      save();
+    }
+    return;
+  }
+  // 攻击：优先啃坚果墙
+  var idx = -1;
+  for(var i=0;i<S.garden.length;i++){ if(S.garden[i] && S.garden[i].plantId==="nutwall"){ idx=i; break; } }
+  if(idx<0){ for(var j=S.garden.length-1;j>=0;j--){ if(S.garden[j]){ idx=j; break; } } }
+  if(idx>=0){
+    var g = S.garden[idx], pl = plantOf(g.plantId);
+    g.hp = (g.hp==null? (g.plantId==="nutwall"?3:1) : g.hp) - 1;
+    if(g.hp<=0){ S.garden[idx]=null; record("🧟","僵尸啃掉了你的"+pl.name+"！"); toast("🧟 糟糕，僵尸啃掉了"+pl.emoji+pl.name+"！快写作业反击！"); }
+    else { record("🧟","僵尸啃了坚果墙一口，还剩 "+g.hp+" 点耐久"); toast("🧟 僵尸啃了坚果墙一口（剩 "+g.hp+" 耐久）！"); }
+  }else{
+    var lose = Math.min(30, S.sunshine);
+    S.sunshine -= lose;
+    record("🧟","僵尸闯进花园，抢走了 "+lose+" 阳光");
+    toast("🧟 僵尸抢走了 "+lose+" 阳光！快完成作业把它打回去！");
+  }
+  S.zombie.retreat = (S.zombie.retreat||0) + 0.30;  // 退回约 70%
+  beep(220, .25);
+  save();
+}
+
+/* ---------- 音效（Web Audio 合成） ---------- */
+var audioCtx = null;
+function beep(freq, dur){
+  if(!S.settings.sound) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type="sine"; o.frequency.value=freq||880;
+    g.gain.setValueAtTime(.18, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime+(dur||.18));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+(dur||.18));
+  }catch(e){}
+}
+function fanfare(){ [660,880,1100,1320].forEach(function(f,i){ setTimeout(function(){beep(f,.22);}, i*130); }); }
+
+/* ---------- Toast / 弹窗 / 特效 ---------- */
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3200);
+}
+function openModal(html){ document.getElementById("modalBox").innerHTML = html; document.getElementById("modalBg").classList.add("show"); }
+function closeModal(){ document.getElementById("modalBg").classList.remove("show"); }
+document.getElementById("modalBg").addEventListener("click", function(e){ if(e.target===this) closeModal(); });
+
+function askPin(title, onOk){
+  openModal('<h3>🔐 '+esc(title)+'</h3>'+
+    '<p class="muted">请输入家长 PIN（默认 1234，可在家长页修改）</p>'+
+    '<input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="PIN">'+
+    '<div class="row" style="margin-top:14px"><button class="btn-primary grow" id="pinOk">确认</button>'+
+    '<button class="btn-soft grow" id="pinCancel">取消</button></div>');
+  var inp = document.getElementById("pinInput"); inp.focus();
+  function submit(){
+    if(inp.value === S.settings.pin){ closeModal(); onOk(); }
+    else { toast("❌ PIN 不对哦，请家长来输入"); inp.value=""; inp.focus(); beep(200,.2); }
+  }
+  document.getElementById("pinOk").onclick = submit;
+  document.getElementById("pinCancel").onclick = closeModal;
+  inp.onkeydown = function(e){ if(e.key==="Enter") submit(); };
+}
+function askConfirm(title, body, okText, onOk){
+  openModal('<h3>'+esc(title)+'</h3><p>'+esc(body)+'</p>'+
+    '<div class="row" style="margin-top:14px"><button class="btn-primary grow" id="cfOk">'+esc(okText)+'</button>'+
+    '<button class="btn-soft grow" id="cfCancel">再想想</button></div>');
+  document.getElementById("cfOk").onclick = function(){ closeModal(); onOk(); };
+  document.getElementById("cfCancel").onclick = closeModal;
+}
+function flySun(fromEl){
+  var target = document.getElementById("sunChip");
+  if(!fromEl || !target) return;
+  var a = fromEl.getBoundingClientRect(), b = target.getBoundingClientRect();
+  var s = document.createElement("div");
+  s.className = "fly-sun"; s.textContent = "☀️";
+  s.style.left = (a.left + a.width/2 - 17)+"px"; s.style.top = (a.top)+"px";
+  document.body.appendChild(s);
+  requestAnimationFrame(function(){
+    s.style.left = (b.left + b.width/2 - 17)+"px";
+    s.style.top = (b.top)+"px";
+    s.style.transform = "scale(.5) rotate(180deg)"; s.style.opacity = ".4";
+  });
+  setTimeout(function(){ s.remove(); }, 950);
+}
+function confetti(){
+  var emojis = ["🎉","⭐","🌻","☀️","🎊","💚"];
+  for(var i=0;i<42;i++){
+    var c = document.createElement("div");
+    c.className = "confetti";
+    c.textContent = emojis[i % emojis.length];
+    c.style.left = Math.random()*92+"vw";
+    c.style.fontSize = (18+Math.random()*22)+"px";
+    c.style.animationDuration = (1.8+Math.random()*1.6)+"s";
+    c.style.animationDelay = (Math.random()*.5)+"s";
+    document.body.appendChild(c);
+    (function(el){ setTimeout(function(){ el.remove(); }, 4200); })(c);
+  }
+}
+
+/* ============================================================
+   渲染
+   ============================================================ */
+function render(){
+  var app = document.getElementById("app");
+  if(!S.setupDone){ app.innerHTML = setupHtml(); bindSetup(); return; }
+  var pendingCount = S.redemptions.filter(function(r){return r.status==="pending";}).length
+                   + S.tasks.filter(function(t){return t.status==="submitted";}).length;
+  var navItems = [
+    ["home","🏡 花园"],["shop","🌱 种植物"],["rewards","🎁 奖励"],
+    ["pomo","🍅 番茄钟"],["dex","📖 图鉴"],["records","📋 记录"],["parent","👨‍👩‍👧 家长"]
+  ];
+  var html = ''
+  + '<div class="topbar"><div class="brand">🌻 作业花园大作战<span class="sub">'+esc(S.child.name)+' 的花园 · '+dateLabel()+'</span></div>'
+  + '<div class="stat-chips">'
+  +   '<span class="chip sun" id="sunChip">☀️ <span id="sunNum">'+S.sunshine+'</span></span>'
+  +   '<span class="chip">🔥 连续 '+S.child.streak+' 天</span>'
+  +   '<span class="chip">'+petOf(S.pet.type).emoji+' '+esc(S.pet.name)+'</span>'
+  + '</div></div>'
+  + '<nav class="nav">' + navItems.map(function(n){
+      var badge = (n[0]==="parent" && pendingCount>0) ? '<span class="badge">'+pendingCount+'</span>' : '';
+      return '<button data-view="'+n[0]+'" class="'+(view===n[0]?'active':'')+'">'+n[1]+badge+'</button>';
+    }).join("") + '</nav>'
+  + '<div id="viewBox">' + viewHtml() + '</div>'
+  + '<div class="footer">写完作业得阳光，守住花园打僵尸 🧟<br>'
+  + '<button class="btn-soft" id="dlBtn" style="margin-top:8px">💾 下载单文件版到本机（双击可用）</button></div>';
+  app.innerHTML = html;
+  app.querySelectorAll("[data-view]").forEach(function(b){
+    b.onclick = function(){ view = b.getAttribute("data-view"); render(); window.scrollTo(0,0); };
+  });
+  document.getElementById("dlBtn").onclick = downloadSingleFile;
+  bindView();
+}
+function viewHtml(){
+  if(view==="shop") return shopHtml();
+  if(view==="rewards") return rewardsHtml();
+  if(view==="pomo") return pomoHtml();
+  if(view==="dex") return dexHtml();
+  if(view==="records") return recordsHtml();
+  if(view==="parent") return parentHtml();
+  return homeHtml();
+}
+function bindView(){
+  if(view==="home") bindHome();
+  else if(view==="shop") bindShop();
+  else if(view==="rewards") bindRewards();
+  else if(view==="pomo") bindPomo();
+  else if(view==="parent") bindParent();
+}
+
+/* ---------- 主界面 ---------- */
+function fieldHtml(){
+  var p = zombieProgress();
+  var pct = Math.round(p*100);
+  var allDone = S.tasks.length>0 && S.tasks.every(function(t){return t.status==="done";});
+  var pet = petOf(S.pet.type);
+  var tired = S.pet.fullness<30 || S.pet.mood<30;
+  // 僵尸横坐标：进度 0% 在最右，100% 贴到草坪边
+  var zombieLeft = 82 - p*46;   // %
+  var petLeft = 34 + p*10;
+  var plots = S.garden.map(function(g){
+    if(!g) return '<div class="plot"></div>';
+    var hp = (g.plantId==="nutwall") ? '<span class="hp">❤️'+(g.hp==null?3:g.hp)+'</span>' : '';
+    return '<div class="plot" title="'+esc(plantOf(g.plantId).name)+'">'+plantOf(g.plantId).emoji+hp+'</div>';
+  }).join("");
+  var statusText = allDone ? "🎉 僵尸被打回老家啦，花园安全！"
+    : p>=0.99 ? (S.settings.gentleMode ? "🧟 僵尸到门口了，快写作业！" : "🧟 僵尸闯进花园了！")
+    : p>=0.6 ? "⚠️ 僵尸越来越近了，加油写作业！"
+    : p>0 ? "🧟 僵尸正在路上，写完一项就能把它顶回去"
+    : "🌤️ 僵尸还没出发，趁现在把作业写完吧";
+  return '<section class="card" style="padding:12px">'
+    + '<div class="field">'
+    +   '<div class="field-label" id="fieldStatus">'+statusText+'</div>'
+    +   '<div class="sun-deco">☀️</div><div class="cloud" style="top:52px;left:38%">☁️</div>'
+    +   '<div class="lawn">'+plots+'</div>'
+    +   '<div class="pet-guard'+(tired?' tired':'')+'" id="petGuard" style="left:'+petLeft+'%" title="'+esc(S.pet.name)+'">'+pet.emoji+'</div>'
+    +   '<div class="zombie'+(allDone?' defeated':'')+'" id="zombieEl" style="left:'+zombieLeft+'%">🧟</div>'
+    + '</div>'
+    + '<div class="bar-row"><span>🧟 僵尸进度</span><div class="bar zombie-bar"><i id="zombieBar" style="width:'+pct+'%"></i></div><span id="zombiePct">'+pct+'%</span></div>'
+    + '<div class="muted">作业时间窗 '+esc(S.settings.startTime)+' – '+esc(S.settings.endTime)
+    +   (S.settings.gentleMode?' · 温和模式（僵尸不惩罚）':'')+' · 每完成一项，僵尸后退 15%</div>'
+    + '<div class="bar-row"><span>🍖 饱食</span><div class="bar full"><i style="width:'+S.pet.fullness+'%"></i></div><span>'+S.pet.fullness+'</span></div>'
+    + '<div class="bar-row"><span>💖 精神</span><div class="bar mood"><i style="width:'+S.pet.mood+'%"></i></div><span>'+S.pet.mood+'</span></div>'
+    + (tired ? '<p style="margin:6px 0;color:var(--red);font-weight:800">'+pet.emoji+' '+esc(S.pet.name)+' 有点蔫了，喂它吃点东西吧！</p>' : '')
+    + '<div class="row" style="margin-top:8px"><button class="btn-sun grow" id="feedBtn">🍖 喂'+esc(S.pet.name)+'（20 阳光）</button>'
+    + '<button class="btn-soft grow" id="goShop">🌱 去种植物</button></div>'
+    + '</section>';
+}
+function homeHtml(){
+  var doneCount = S.tasks.filter(function(t){return t.status==="done";}).length;
+  var tasks = S.tasks.map(function(t,i){
+    var emoji = TASK_EMOJIS[i % TASK_EMOJIS.length];
+    var btn;
+    if(t.status==="done") btn = '<button class="btn-soft" disabled>✅ 已完成</button>';
+    else if(t.status==="submitted") btn = '<button class="btn-soft" disabled>⏳ 等家长确认</button>';
+    else btn = '<button class="btn-primary" data-complete="'+t.id+'">写完了！</button>';
+    return '<div class="task'+(t.status==="done"?' done':'')+'">'
+      + '<div class="t-emoji">'+(t.status==="done"?'✅':emoji)+'</div>'
+      + '<div class="grow"><div class="t-name">'+esc(t.name)+'</div>'
+      + '<div class="t-reward">完成奖励 ☀️ '+t.reward+' 阳光</div></div>'+btn+'</div>';
+  }).join("");
+  if(S.tasks.length===0) tasks = '<p class="muted">今天还没有作业，家长可以在「家长」页按模板生成，或添加作业模板。</p>';
+  var allDone = S.tasks.length>0 && doneCount===S.tasks.length;
+  return fieldHtml()
+    + '<section class="card"><h2>📝 今日作业（'+doneCount+' / '+S.tasks.length+'）</h2>'
+    + (allDone ? '<p style="font-weight:900;font-size:19px">🏆 全部写完啦！'+esc(S.child.name)+' 今天是花园小英雄！</p>' : '')
+    + tasks
+    + '<p class="muted">今日战况：已完成 '+doneCount+' 项 · 获得 ☀️ '+S.stats.earned+' 阳光 · 僵尸最远逼近到 '+Math.round((S.zombie.maxToday||0)*100)+'%</p>'
+    + '</section>';
+}
+function bindHome(){
+  document.querySelectorAll("[data-complete]").forEach(function(b){
+    b.onclick = function(){ completeTask(b.getAttribute("data-complete"), b); };
+  });
+  var feed = document.getElementById("feedBtn");
+  if(feed) feed.onclick = feedPet;
+  var gs = document.getElementById("goShop");
+  if(gs) gs.onclick = function(){ view="shop"; render(); };
+}
+function feedPet(){
+  if(S.sunshine < 20){ toast("☀️ 阳光不够啦，还差 "+(20-S.sunshine)+"，先写一项作业吧"); beep(200,.2); return; }
+  S.sunshine -= 20;
+  S.pet.fullness = clamp(S.pet.fullness+30,0,100);
+  S.pet.mood = clamp(S.pet.mood+10,0,100);
+  record("🍖","喂了"+S.pet.name+"，它吃得好开心");
+  toast(petOf(S.pet.type).emoji+" "+S.pet.name+" 吃饱啦，精神满满！");
+  beep(990,.18);
+  save(); render();
+  var pg = document.getElementById("petGuard");
+  if(pg) pg.classList.add("happy");
+}
+function completeTask(id, btnEl){
+  var t = null;
+  S.tasks.forEach(function(x){ if(x.id===id) t=x; });
+  if(!t || t.status==="done") return;
+  if(S.settings.parentConfirm && t.status!=="submitted"){
+    t.status = "submitted";
+    record("⏳","「"+t.name+"」已提交，等家长确认");
+    toast("⏳ 已提交！请家长在「家长」页确认后发阳光");
+    save(); render(); return;
+  }
+  awardTask(t, btnEl);
+}
+function awardTask(t, btnEl){
+  t.status = "done";
+  S.sunshine += t.reward;
+  S.stats.completed += 1;
+  S.stats.earned += t.reward;
+  S.zombie.retreat = (S.zombie.retreat||0) + 0.15;
+  S.pet.mood = clamp(S.pet.mood+5,0,100);
+  record("✅","完成「"+t.name+"」，+☀️"+t.reward);
+  flySun(btnEl);
+  beep(880,.18); setTimeout(function(){beep(1174,.2);},120);
+  var praise = PRAISES[Math.floor(Math.random()*PRAISES.length)];
+  var allDone = S.tasks.every(function(x){return x.status==="done";});
+  if(allDone && S.bonusDate !== todayStr()){
+    S.bonusDate = todayStr();
+    S.sunshine += 50; S.stats.earned += 50;
+    record("🏆","全部作业完成，全勤奖 +☀️50，僵尸被打回老家！");
+    // 连续打卡
+    var y = new Date(); y.setDate(y.getDate()-1);
+    S.child.streak = (S.child.lastCheckinDate === todayStr(y)) ? S.child.streak+1 : 1;
+    S.child.lastCheckinDate = todayStr();
+    record("🔥","打卡成功，连续 "+S.child.streak+" 天");
+    if(S.child.streak % 7 === 0){
+      S.sunshine += 200; S.stats.earned += 200;
+      record("🎁","连续打卡 7 天，额外奖励 +☀️200！");
+      toast("🎉 全部完成！全勤奖 +50，连续 7 天再 +200 阳光！");
+    }else{
+      toast("🎉 全部完成！全勤奖 +50 阳光，僵尸被打回老家啦！");
+    }
+    fanfare(); confetti();
+  }else{
+    toast("☀️ +"+t.reward+" 阳光！"+praise);
+  }
+  save(); render();
+  var pg = document.getElementById("petGuard");
+  if(pg) pg.classList.add("happy");
+}
+
+/* ---------- 种植物商城 ---------- */
+function ownedCount(id){ return S.garden.filter(function(g){return g&&g.plantId===id;}).length; }
+function shopHtml(){
+  var empty = S.garden.filter(function(g){return !g;}).length;
+  return '<section class="card"><h2>🌱 阳光商城 · 种植物</h2>'
+    + '<p class="muted">你有 ☀️ '+S.sunshine+' 阳光 · 草坪还剩 '+empty+' 个空位（共 12 格）</p>'
+    + '<div class="grid">' + PLANTS.map(function(p){
+        return '<div class="item"><div class="big">'+p.emoji+'</div><div class="name">'+p.name+'</div>'
+          + '<div class="price">☀️ '+p.price+'</div><p class="muted">'+p.desc+'</p>'
+          + (ownedCount(p.id)>0 ? '<span class="owned-tag">已种 '+ownedCount(p.id)+' 株</span>' : '')
+          + '<button class="btn-primary" data-buy="'+p.id+'">种下它</button></div>';
+      }).join("") + '</div>'
+    + '<h3>🍖 喂宠物</h3><p class="muted">'+petOf(S.pet.type).emoji+' '+esc(S.pet.name)+'：饱食 '+S.pet.fullness+' · 精神 '+S.pet.mood+'（每小时各 -2）</p>'
+    + '<button class="btn-sun" id="feedBtn2">🍖 喂食（20 阳光，饱食+30 精神+10）</button>'
+    + '</section>';
+}
+function bindShop(){
+  document.querySelectorAll("[data-buy]").forEach(function(b){
+    b.onclick = function(){
+      var p = plantOf(b.getAttribute("data-buy"));
+      if(S.sunshine < p.price){ toast("☀️ 阳光不够，还差 "+(p.price-S.sunshine)+" 才能种"+p.name); beep(200,.2); return; }
+      var idx = S.garden.indexOf(null);
+      if(idx<0){ toast("🌿 草坪种满啦（12 格），等僵尸啃掉一株再种吧"); return; }
+      S.sunshine -= p.price;
+      S.garden[idx] = {plantId:p.id, hp:(p.id==="nutwall"?3:1)};
+      record("🌱","种下了"+p.emoji+p.name+"（-☀️"+p.price+"）");
+      toast(p.emoji+" "+p.name+" 种好啦！");
+      beep(784,.18);
+      save(); render();
+    };
+  });
+  var f = document.getElementById("feedBtn2");
+  if(f) f.onclick = feedPet;
+}
+
+/* ---------- 真实奖励 ---------- */
+function rewardsHtml(){
+  var pending = S.redemptions.filter(function(r){return r.status==="pending";});
+  var html = '<section class="card"><h2>🎁 真实奖励兑换</h2>'
+    + '<p class="muted">用阳光换真实奖励！你有 ☀️ '+S.sunshine+'。点兑换后生成待确认单，家长输入 PIN 确认才扣阳光。</p>';
+  if(pending.length){
+    html += '<h3>⏳ 待家长确认</h3>' + pending.map(function(r){
+      return '<div class="pending"><div class="row"><div class="grow"><b>'+esc(r.emoji||"🎁")+' '+esc(r.name)+'</b> · ☀️ '+r.price
+        + '<div class="muted">'+fmtTime(r.time)+' 申请</div></div>'
+        + '<button class="btn-primary" data-approve="'+r.id+'">家长确认</button>'
+        + '<button class="btn-danger" data-reject="'+r.id+'">拒绝</button></div></div>';
+    }).join("");
+  }
+  html += '<div class="grid" style="margin-top:12px">' + S.rewards.map(function(r){
+      return '<div class="item"><div class="big">'+esc(r.emoji||"🎁")+'</div><div class="name">'+esc(r.name)+'</div>'
+        + '<div class="price">☀️ '+r.price+'</div>'
+        + '<button class="btn-sun" data-redeem="'+r.id+'">兑换</button></div>';
+    }).join("") + '</div></section>';
+  return html;
+}
+function bindRewards(){
+  document.querySelectorAll("[data-redeem]").forEach(function(b){
+    b.onclick = function(){
+      var r = null; S.rewards.forEach(function(x){ if(x.id===b.getAttribute("data-redeem")) r=x; });
+      if(!r) return;
+      if(S.sunshine < r.price){ toast("☀️ 阳光不够，还差 "+(r.price-S.sunshine)+" 才能换「"+r.name+"」"); beep(200,.2); return; }
+      S.redemptions.unshift({id:uid(), rewardId:r.id, name:r.name, emoji:r.emoji||"🎁", price:r.price, status:"pending", time:new Date().toISOString()});
+      record("🎁","申请兑换「"+r.name+"」（☀️"+r.price+"），等家长确认");
+      toast("📩 已生成待确认单，请家长确认！");
+      save(); render();
+    };
+  });
+  document.querySelectorAll("[data-approve]").forEach(function(b){
+    b.onclick = function(){ askPin("确认兑换奖励", function(){ settleRedemption(b.getAttribute("data-approve"), true); }); };
+  });
+  document.querySelectorAll("[data-reject]").forEach(function(b){
+    b.onclick = function(){ askPin("拒绝兑换", function(){ settleRedemption(b.getAttribute("data-reject"), false); }); };
+  });
+}
+function settleRedemption(id, approve){
+  var r = null; S.redemptions.forEach(function(x){ if(x.id===id) r=x; });
+  if(!r || r.status!=="pending") return;
+  if(approve){
+    if(S.sunshine < r.price){ toast("☀️ 阳光不够了，还差 "+(r.price-S.sunshine)+"，先不兑换"); return; }
+    S.sunshine -= r.price;
+    r.status = "approved";
+    record("🎉","兑换成功「"+r.name+"」，-☀️"+r.price);
+    toast("🎉 兑换成功！"+r.emoji+" "+r.name);
+    fanfare(); confetti();
+  }else{
+    r.status = "rejected";
+    record("🙅","家长拒绝了兑换「"+r.name+"」（未扣阳光）");
+    toast("已拒绝，没有扣阳光");
+  }
+  save(); render();
+}
+
+/* ---------- 番茄钟 ---------- */
+var pomo = {phase:"focus", left:0, running:false, timer:null, taskId:""};
+function pomoHtml(){
+  var mins = Math.floor(pomo.left/60), secs = pomo.left%60;
+  var unfinished = S.tasks.filter(function(t){return t.status!=="done";});
+  return '<section class="card pomo"><h2>🍅 番茄钟</h2>'
+    + '<div class="phase">'+(pomo.phase==="focus"?"🎯 专注时间":"🌿 休息时间")+'</div>'
+    + '<div class="clock" id="pomoClock">'+String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0")+'</div>'
+    + '<p class="muted">专注完成一次 +☀️10 阳光</p>'
+    + '<div class="row" style="justify-content:center">'
+    +   '<button class="btn-primary" id="pomoToggle" style="min-width:130px;font-size:18px">'+(pomo.running?"⏸️ 暂停":"▶️ 开始")+'</button>'
+    +   '<button class="btn-soft" id="pomoReset">↺ 重置</button>'
+    +   '<button class="btn-soft" id="pomoSwitch">切换到'+(pomo.phase==="focus"?"休息":"专注")+'</button>'
+    + '</div>'
+    + '<div class="form-grid" style="margin-top:18px;text-align:left">'
+    +   '<div><label>专注分钟</label><input type="number" id="pomoFocusMin" min="1" max="90" value="'+S.settings.pomoFocus+'"></div>'
+    +   '<div><label>休息分钟</label><input type="number" id="pomoBreakMin" min="1" max="30" value="'+S.settings.pomoBreak+'"></div>'
+    +   '<div><label>关联作业（可选）</label><select id="pomoTask"><option value="">不关联</option>'
+    +     unfinished.map(function(t){ return '<option value="'+t.id+'"'+(pomo.taskId===t.id?' selected':'')+'>'+esc(t.name)+'</option>'; }).join("")
+    +   '</select></div>'
+    + '</div>'
+    + '<button class="btn-blue" id="pomoSave" style="margin-top:12px">保存时长设置</button>'
+    + '</section>';
+}
+function pomoResetClock(){
+  pomo.left = (pomo.phase==="focus" ? S.settings.pomoFocus : S.settings.pomoBreak) * 60;
+}
+function bindPomo(){
+  if(pomo.left<=0 && !pomo.running) pomoResetClock();
+  var clock = document.getElementById("pomoClock");
+  if(clock) clock.textContent = String(Math.floor(pomo.left/60)).padStart(2,"0")+":"+String(pomo.left%60).padStart(2,"0");
+  document.getElementById("pomoToggle").onclick = function(){
+    pomo.running = !pomo.running;
+    if(pomo.running){
+      clearInterval(pomo.timer);
+      pomo.timer = setInterval(pomoTick, 1000);
+      beep(660,.15);
+    }else clearInterval(pomo.timer);
+    render();
+  };
+  document.getElementById("pomoReset").onclick = function(){
+    pomo.running = false; clearInterval(pomo.timer); pomoResetClock(); render();
+  };
+  document.getElementById("pomoSwitch").onclick = function(){
+    pomo.phase = pomo.phase==="focus" ? "break" : "focus";
+    pomo.running = false; clearInterval(pomo.timer); pomoResetClock(); render();
+  };
+  document.getElementById("pomoSave").onclick = function(){
+    S.settings.pomoFocus = clamp(parseInt(document.getElementById("pomoFocusMin").value)||25,1,90);
+    S.settings.pomoBreak = clamp(parseInt(document.getElementById("pomoBreakMin").value)||5,1,30);
+    pomo.taskId = document.getElementById("pomoTask").value;
+    if(!pomo.running) pomoResetClock();
+    save(); toast("🍅 番茄钟设置已保存"); render();
+  };
+  var sel = document.getElementById("pomoTask");
+  if(sel) sel.onchange = function(){ pomo.taskId = sel.value; };
+}
+function pomoTick(){
+  if(pomo.left>0) pomo.left--;
+  var clock = document.getElementById("pomoClock");
+  if(clock) clock.textContent = String(Math.floor(pomo.left/60)).padStart(2,"0")+":"+String(pomo.left%60).padStart(2,"0");
+  if(pomo.left<=0){
+    clearInterval(pomo.timer); pomo.running = false;
+    if(pomo.phase==="focus"){
+      S.sunshine += 10; S.stats.earned += 10;
+      var tname = "";
+      S.tasks.forEach(function(t){ if(t.id===pomo.taskId) tname = "（"+t.name+"）"; });
+      record("🍅","番茄钟专注完成"+tname+"，+☀️10");
+      toast("🍅 专注完成！+10 阳光，休息一下吧");
+      fanfare();
+      pomo.phase = "break";
+    }else{
+      toast("🌿 休息结束，继续加油！");
+      beep(880,.25);
+      pomo.phase = "focus";
+    }
+    pomoResetClock(); save();
+    if(view==="pomo") render();
+  }
+}
+
+/* ---------- 图鉴 & 记录 ---------- */
+function dexHtml(){
+  var collected = PLANTS.filter(function(p){return ownedCount(p.id)>0;}).length;
+  return '<section class="card"><h2>📖 植物图鉴（收集 '+collected+' / '+PLANTS.length+'）</h2>'
+    + '<div class="grid">' + PLANTS.map(function(p){
+        var n = ownedCount(p.id);
+        return '<div class="item" style="'+(n===0?'opacity:.55':'')+'"><div class="big">'+p.emoji+'</div>'
+          + '<div class="name">'+p.name+'</div><div class="price">☀️ '+p.price+'</div>'
+          + '<p class="muted">'+p.desc+'</p>'
+          + '<span class="owned-tag">'+(n>0?'花园里有 '+n+' 株':'还没种过')+'</span></div>';
+      }).join("") + '</div></section>';
+}
+function recordsHtml(){
+  var doneCount = S.tasks.filter(function(t){return t.status==="done";}).length;
+  var html = '<section class="card"><h2>📋 今日战况</h2><div class="stats-grid">'
+    + '<div><div class="num">'+doneCount+'/'+S.tasks.length+'</div><div class="muted">完成作业</div></div>'
+    + '<div><div class="num">☀️'+S.stats.earned+'</div><div class="muted">今日获得阳光</div></div>'
+    + '<div><div class="num">'+Math.round((S.zombie.maxToday||0)*100)+'%</div><div class="muted">僵尸最远逼近</div></div>'
+    + '<div><div class="num">🔥'+S.child.streak+'</div><div class="muted">连续打卡天数</div></div>'
+    + '</div></section>'
+    + '<section class="card"><h2>🕘 最近记录</h2>';
+  if(S.records.length===0) html += '<p class="muted">还没有记录，完成第一项作业试试吧！</p>';
+  else html += S.records.slice(0,40).map(function(r){
+    return '<div class="record"><span>'+esc(r.icon||"•")+'</span><div class="grow">'+esc(r.text)+'</div><time>'+fmtTime(r.time)+'</time></div>';
+  }).join("");
+  return html + '</section>';
+}
+
+/* ---------- 家长页 ---------- */
+function parentHtml(){
+  if(!parentUnlocked){
+    return '<section class="card" style="text-align:center"><h2>👨‍👩‍👧 家长专区</h2>'
+      + '<p class="muted">作业模板、奖励、时间窗、存档都在这里，需要家长 PIN 才能进入（默认 1234）。</p>'
+      + '<button class="btn-primary" id="unlockBtn" style="font-size:18px;min-width:200px">🔐 输入 PIN 进入</button></section>';
+  }
+  var submitted = S.tasks.filter(function(t){return t.status==="submitted";});
+  var pending = S.redemptions.filter(function(r){return r.status==="pending";});
+  var html = '<section class="card"><div class="row"><h2 class="grow" style="margin:0">👨‍👩‍👧 家长设置</h2>'
+    + '<button class="btn-soft" id="lockBtn">🔒 锁定</button></div>';
+
+  if(submitted.length || pending.length){
+    html += '<h3>⏳ 待确认事项</h3>';
+    html += submitted.map(function(t){
+      return '<div class="pending"><div class="row"><div class="grow">📝 作业「<b>'+esc(t.name)+'</b>」已提交（☀️'+t.reward+'）</div>'
+        + '<button class="btn-primary" data-task-approve="'+t.id+'">确认完成</button>'
+        + '<button class="btn-danger" data-task-reject="'+t.id+'">退回重做</button></div></div>';
+    }).join("");
+    html += pending.map(function(r){
+      return '<div class="pending"><div class="row"><div class="grow">'+esc(r.emoji||"🎁")+' 兑换「<b>'+esc(r.name)+'</b>」（☀️'+r.price+'）</div>'
+        + '<button class="btn-primary" data-r-approve="'+r.id+'">确认兑换</button>'
+        + '<button class="btn-danger" data-r-reject="'+r.id+'">拒绝</button></div></div>';
+    }).join("");
+  }
+
+  html += '<h3>📝 作业模板（每天按模板生成今日作业）</h3><div id="tplList">'
+    + S.taskTemplates.map(function(t){
+        return '<div class="edit-row" data-tpl="'+t.id+'"><input type="text" class="tpl-name" value="'+esc(t.name)+'" aria-label="作业名称">'
+          + '<input type="number" class="tpl-reward" value="'+t.reward+'" min="0" max="500" aria-label="阳光奖励"><span>☀️</span>'
+          + '<button class="btn-danger" data-tpl-del="'+t.id+'">删除</button></div>';
+      }).join("")
+    + '</div><div class="edit-row"><input type="text" id="newTplName" placeholder="新作业，如：跳绳 200 下">'
+    + '<input type="number" id="newTplReward" value="30" min="0" max="500"><span>☀️</span>'
+    + '<button class="btn-soft" id="addTpl">＋ 添加模板</button></div>'
+    + '<div class="row"><button class="btn-primary" id="saveTpl">保存模板</button>'
+    + '<button class="btn-soft" id="resetToday">按模板重置今日作业</button></div>';
+
+  html += '<h3>🎁 真实奖励清单</h3><div id="rwList">'
+    + S.rewards.map(function(r){
+        return '<div class="edit-row" data-rw="'+r.id+'"><input type="text" class="rw-emoji" value="'+esc(r.emoji||"🎁")+'" style="width:64px;flex:none;min-width:0;text-align:center" aria-label="图标">'
+          + '<input type="text" class="rw-name" value="'+esc(r.name)+'" aria-label="奖励名称">'
+          + '<input type="number" class="rw-price" value="'+r.price+'" min="0" max="9999" aria-label="价格"><span>☀️</span>'
+          + '<button class="btn-danger" data-rw-del="'+r.id+'">删除</button></div>';
+      }).join("")
+    + '</div><div class="edit-row"><input type="text" id="newRwEmoji" value="🎁" style="width:64px;flex:none;min-width:0;text-align:center" aria-label="新奖励图标">'
+    + '<input type="text" id="newRwName" placeholder="新奖励，如：去游乐场">'
+    + '<input type="number" id="newRwPrice" value="200" min="0" max="9999"><span>☀️</span>'
+    + '<button class="btn-soft" id="addRw">＋ 添加奖励</button></div>'
+    + '<button class="btn-primary" id="saveRw">保存奖励清单</button>';
+
+  html += '<h3>🧟 僵尸与规则</h3>'
+    + '<div class="form-grid">'
+    + '<div><label>作业开始时间</label><input type="time" id="setStart" value="'+esc(S.settings.startTime)+'"></div>'
+    + '<div><label>目标完成时间</label><input type="time" id="setEnd" value="'+esc(S.settings.endTime)+'"></div>'
+    + '</div>'
+    + switchRow("gentleMode","🌸 温和模式","僵尸只逼近提醒，不啃植物、不扣阳光")
+    + switchRow("parentConfirm","🛡️ 完成需家长确认","孩子点完成只提交，家长确认后才发阳光，防作弊")
+    + switchRow("sound","🔊 音效","完成作业、兑换成功时播放提示音")
+    + '<button class="btn-primary" id="saveSettings" style="margin-top:12px">保存规则设置</button>';
+
+  html += '<h3>🔐 修改家长 PIN</h3><div class="form-grid">'
+    + '<div><label>新 PIN（4–8 位数字）</label><input type="password" id="newPin" inputmode="numeric" autocomplete="off"></div>'
+    + '<div><label>再输一次</label><input type="password" id="newPin2" inputmode="numeric" autocomplete="off"></div></div>'
+    + '<button class="btn-soft" id="changePin" style="margin-top:10px">修改 PIN</button>';
+
+  html += '<h3>💾 存档与本机使用</h3>'
+    + '<p class="muted">数据存在这个浏览器里。换电脑/换浏览器前先导出存档；清理浏览器数据前也记得导出备份。</p>'
+    + '<div class="row">'
+    + '<button class="btn-blue" id="dlBtn2">💾 下载单文件版（本机双击可用）</button>'
+    + '<button class="btn-soft" id="exportBtn">📤 导出存档 JSON</button>'
+    + '<label class="btn-soft" style="display:inline-flex;align-items:center;padding:10px 18px;border-radius:14px;cursor:pointer">📥 导入存档 JSON'
+    + '<input type="file" id="importFile" accept=".json,application/json" style="display:none"></label>'
+    + '<button class="btn-danger" id="resetAll">🗑️ 重置全部数据</button>'
+    + '</div></section>';
+  return html;
+}
+function switchRow(key, title, desc){
+  return '<div class="switch-row"><div><b>'+title+'</b><div class="muted">'+desc+'</div></div>'
+    + '<label class="switch"><input type="checkbox" id="sw-'+key+'"'+(S.settings[key]?' checked':'')+'><i></i></label></div>';
+}
+function bindParent(){
+  var unlock = document.getElementById("unlockBtn");
+  if(unlock){ unlock.onclick = function(){ askPin("进入家长专区", function(){ parentUnlocked = true; render(); }); }; return; }
+  document.getElementById("lockBtn").onclick = function(){ parentUnlocked = false; render(); };
+
+  document.querySelectorAll("[data-task-approve]").forEach(function(b){
+    b.onclick = function(){
+      var t=null; S.tasks.forEach(function(x){ if(x.id===b.getAttribute("data-task-approve")) t=x; });
+      if(t) awardTask(t, b);
+    };
+  });
+  document.querySelectorAll("[data-task-reject]").forEach(function(b){
+    b.onclick = function(){
+      S.tasks.forEach(function(x){ if(x.id===b.getAttribute("data-task-reject")) x.status="pending"; });
+      record("↩️","一项作业被退回重做");
+      save(); toast("已退回，让孩子再检查一下"); render();
+    };
+  });
+  document.querySelectorAll("[data-r-approve]").forEach(function(b){
+    b.onclick = function(){ settleRedemption(b.getAttribute("data-r-approve"), true); };
+  });
+  document.querySelectorAll("[data-r-reject]").forEach(function(b){
+    b.onclick = function(){ settleRedemption(b.getAttribute("data-r-reject"), false); };
+  });
+
+  document.querySelectorAll("[data-tpl-del]").forEach(function(b){
+    b.onclick = function(){
+      collectTemplates();
+      S.taskTemplates = S.taskTemplates.filter(function(t){ return t.id!==b.getAttribute("data-tpl-del"); });
+      save(); render();
+    };
+  });
+  document.getElementById("addTpl").onclick = function(){
+    var name = document.getElementById("newTplName").value.trim();
+    if(!name){ toast("先填作业名称"); return; }
+    collectTemplates();
+    S.taskTemplates.push({id:uid(), name:name, reward:clamp(parseInt(document.getElementById("newTplReward").value)||30,0,500)});
+    save(); toast("已添加模板「"+name+"」"); render();
+  };
+  document.getElementById("saveTpl").onclick = function(){ collectTemplates(); save(); toast("✅ 作业模板已保存"); render(); };
+  document.getElementById("resetToday").onclick = function(){
+    askConfirm("重置今日作业？","会按当前模板重新生成今天的作业清单，已完成的进度会清掉（阳光不扣回）。","重置",function(){
+      collectTemplates();
+      S.tasks = S.taskTemplates.map(function(t){ return {id:uid(), name:t.name, reward:t.reward, status:"pending", date:todayStr()}; });
+      S.zombie.retreat = 0; S.zombie.gentleWarned = false;
+      record("📝","家长按模板重置了今日作业");
+      save(); toast("今日作业已重置"); view="home"; render();
+    });
+  };
+
+  document.querySelectorAll("[data-rw-del]").forEach(function(b){
+    b.onclick = function(){
+      collectRewards();
+      S.rewards = S.rewards.filter(function(r){ return r.id!==b.getAttribute("data-rw-del"); });
+      save(); render();
+    };
+  });
+  document.getElementById("addRw").onclick = function(){
+    var name = document.getElementById("newRwName").value.trim();
+    if(!name){ toast("先填奖励名称"); return; }
+    collectRewards();
+    S.rewards.push({id:uid(), name:name,
+      emoji:document.getElementById("newRwEmoji").value.trim()||"🎁",
+      price:clamp(parseInt(document.getElementById("newRwPrice").value)||100,0,9999)});
+    save(); toast("已添加奖励「"+name+"」"); render();
+  };
+  document.getElementById("saveRw").onclick = function(){ collectRewards(); save(); toast("✅ 奖励清单已保存"); render(); };
+
+  document.getElementById("saveSettings").onclick = function(){
+    S.settings.startTime = document.getElementById("setStart").value || "17:00";
+    S.settings.endTime = document.getElementById("setEnd").value || "20:00";
+    S.settings.gentleMode = document.getElementById("sw-gentleMode").checked;
+    S.settings.parentConfirm = document.getElementById("sw-parentConfirm").checked;
+    S.settings.sound = document.getElementById("sw-sound").checked;
+    if(!S.settings.gentleMode) S.zombie.gentleWarned = false;
+    save(); toast("✅ 规则设置已保存");
+    zombieCheck(true);
+    render();
+  };
+  document.getElementById("changePin").onclick = function(){
+    var a = document.getElementById("newPin").value, b = document.getElementById("newPin2").value;
+    if(!/^\d{4,8}$/.test(a)){ toast("PIN 要是 4–8 位数字"); return; }
+    if(a!==b){ toast("两次输入的 PIN 不一样"); return; }
+    S.settings.pin = a; save(); toast("🔐 PIN 已修改，请记好新 PIN"); render();
+  };
+  document.getElementById("dlBtn2").onclick = downloadSingleFile;
+  document.getElementById("exportBtn").onclick = exportSave;
+  document.getElementById("importFile").onchange = function(e){
+    var f = e.target.files[0]; if(!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var data = JSON.parse(reader.result);
+        if(!data || typeof data!=="object" || !data.settings || !data.child) throw new Error("bad");
+        S = data;
+        var d = defaultState();
+        for(var k in d){ if(S[k]===undefined) S[k]=d[k]; }
+        crossDay(); save();
+        parentUnlocked = false; view = "home";
+        toast("📥 存档导入成功，欢迎回来！");
+        render();
+      }catch(err){ toast("❌ 这个文件不是有效的存档 JSON"); }
+    };
+    reader.readAsText(f);
+  };
+  document.getElementById("resetAll").onclick = function(){
+    askConfirm("重置全部数据？","孩子、花园、阳光、记录会全部清空，回到三步建花园。建议先导出存档备份。","全部重置",function(){
+      store.clear();
+      S = defaultState(); parentUnlocked = false; view = "home"; setup = null;
+      save(); toast("已重置，重新建花园吧"); render();
+    });
+  };
+}
+function collectTemplates(){
+  document.querySelectorAll("#tplList [data-tpl]").forEach(function(row){
+    var id = row.getAttribute("data-tpl");
+    S.taskTemplates.forEach(function(t){
+      if(t.id===id){
+        t.name = row.querySelector(".tpl-name").value.trim() || t.name;
+        t.reward = clamp(parseInt(row.querySelector(".tpl-reward").value)||0,0,500);
+      }
+    });
+  });
+}
+function collectRewards(){
+  document.querySelectorAll("#rwList [data-rw]").forEach(function(row){
+    var id = row.getAttribute("data-rw");
+    S.rewards.forEach(function(r){
+      if(r.id===id){
+        r.emoji = row.querySelector(".rw-emoji").value.trim() || "🎁";
+        r.name = row.querySelector(".rw-name").value.trim() || r.name;
+        r.price = clamp(parseInt(row.querySelector(".rw-price").value)||0,0,9999);
+      }
+    });
+  });
+}
+
+/* ---------- 导出 / 下载单文件 ---------- */
+function downloadBlob(blob, filename){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 600);
+}
+function exportSave(){
+  var blob = new Blob([JSON.stringify(S,null,2)], {type:"application/json"});
+  downloadBlob(blob, "作业花园存档-"+todayStr()+".json");
+  toast("📤 存档已导出，收好这个 JSON 文件");
+}
+function downloadSingleFile(){
+  // 复制当前页面源码，清空已渲染内容，得到干净的单文件版
+  var clone = document.documentElement.cloneNode(true);
+  var app = clone.querySelector("#app"); if(app) app.innerHTML = "";
+  var toastEl = clone.querySelector("#toast"); if(toastEl){ toastEl.textContent=""; toastEl.className=""; }
+  var modal = clone.querySelector("#modalBox"); if(modal) modal.innerHTML = "";
+  var bg = clone.querySelector("#modalBg"); if(bg) bg.className = "modal-bg";
+  clone.querySelectorAll(".fly-sun,.confetti").forEach(function(el){ el.remove(); });
+  var html = "<!doctype html>\n" + clone.outerHTML;
+  downloadBlob(new Blob([html], {type:"text/html;charset=utf-8"}), "作业花园大作战.html");
+  toast("💾 已下载单文件版，双击用 Edge 打开就能用");
+}
+
+/* ============================================================
+   三步建花园
+   ============================================================ */
+function setupHtml(){
+  if(!setup){
+    setup = {step:1, childName:"", petType:"dog", petName:"",
+      templates:S.taskTemplates.map(function(t){ return {name:t.name, reward:t.reward, checked:true}; })};
+  }
+  var stepsBar = '<div class="steps">'
+    + ["1️⃣ 孩子名字","2️⃣ 选守卫宠物","3️⃣ 今天的作业"].map(function(s,i){
+        return '<span class="'+(setup.step===i+1?'on':'')+'">'+s+'</span>';
+      }).join("") + '</div>';
+  var body = "";
+  if(setup.step===1){
+    body = '<div style="text-align:center;font-size:64px">🌻🧟🐶</div>'
+      + '<h2 style="text-align:center">欢迎来到作业花园！</h2>'
+      + '<p class="muted" style="text-align:center">写完作业得阳光 ☀️，种植物、喂宠物、换真实奖励，还要守住花园不让僵尸闯进来！</p>'
+      + '<label>小园丁的名字</label>'
+      + '<input type="text" id="childName" placeholder="如：小明" value="'+esc(setup.childName)+'" maxlength="12" style="font-size:20px;margin:8px 0 16px">'
+      + '<button class="btn-primary" id="next1" style="width:100%;font-size:19px">下一步 ➜</button>';
+  }else if(setup.step===2){
+    body = '<h2>选一位守卫宠物 🛡️</h2><p class="muted">它会站在花园前，帮你把僵尸顶回去。</p>'
+      + '<div class="pet-pick">' + PETS.map(function(p){
+          return '<button data-pet="'+p.type+'" class="'+(setup.petType===p.type?'sel':'')+'"><span class="big">'+p.emoji+'</span>'+p.name+'</button>';
+        }).join("") + '</div>'
+      + '<label>给宠物起个名字</label>'
+      + '<input type="text" id="petName" placeholder="如：旺财" value="'+esc(setup.petName)+'" maxlength="12" style="font-size:20px;margin:8px 0 16px">'
+      + '<div class="row"><button class="btn-soft grow" id="back2">⬅ 上一步</button>'
+      + '<button class="btn-primary grow" id="next2" style="font-size:18px">下一步 ➜</button></div>';
+  }else{
+    body = '<h2>勾选今天的作业 📝</h2><p class="muted">每完成一项得对应阳光，名称和阳光都能改；之后家长可在「家长」页管理模板（默认 PIN 1234）。</p>'
+      + '<div id="setupTpls">' + setup.templates.map(function(t,i){
+          return '<div class="tpl-row"><label><input type="checkbox" data-tpl-check="'+i+'"'+(t.checked?' checked':'')+'>'
+            + '<input type="text" data-tpl-name="'+i+'" value="'+esc(t.name)+'"></label>'
+            + '<input type="number" data-tpl-reward="'+i+'" value="'+t.reward+'" min="0" max="500"><span>☀️</span></div>';
+        }).join("") + '</div>'
+      + '<div class="edit-row"><input type="text" id="setupNewName" placeholder="再加一项作业，如：跳绳 200 下">'
+      + '<input type="number" id="setupNewReward" value="30" min="0" max="500"><span>☀️</span>'
+      + '<button class="btn-soft" id="setupAdd">＋ 添加</button></div>'
+      + '<div class="row" style="margin-top:14px"><button class="btn-soft grow" id="back3">⬅ 上一步</button>'
+      + '<button class="btn-sun grow" id="finishSetup" style="font-size:19px">🌻 建好花园，开始！</button></div>'
+      + '<p class="muted" style="margin-top:12px">初始阳光 ☀️100 · 宠物饱食/精神各 80 · 数据保存在这个浏览器里</p>';
+  }
+  return '<div class="brand" style="text-align:center;margin:10px 0 16px">🌻 作业花园大作战<span class="sub">学生作业工作台 · 三步建好你的花园</span></div>'
+    + '<section class="card">' + stepsBar + body + '</section>'
+    + '<div class="footer"><button class="btn-soft" id="dlBtnSetup">💾 下载单文件版到本机（双击可用）</button></div>';
+}
+function collectSetupTpls(){
+  document.querySelectorAll("[data-tpl-name]").forEach(function(inp){
+    var i = +inp.getAttribute("data-tpl-name");
+    if(setup.templates[i]) setup.templates[i].name = inp.value.trim();
+  });
+  document.querySelectorAll("[data-tpl-reward]").forEach(function(inp){
+    var i = +inp.getAttribute("data-tpl-reward");
+    if(setup.templates[i]) setup.templates[i].reward = clamp(parseInt(inp.value)||0,0,500);
+  });
+  document.querySelectorAll("[data-tpl-check]").forEach(function(inp){
+    var i = +inp.getAttribute("data-tpl-check");
+    if(setup.templates[i]) setup.templates[i].checked = inp.checked;
+  });
+}
+function bindSetup(){
+  var dl = document.getElementById("dlBtnSetup");
+  if(dl) dl.onclick = downloadSingleFile;
+  if(setup.step===1){
+    var inp = document.getElementById("childName"); inp.focus();
+    document.getElementById("next1").onclick = function(){
+      var name = inp.value.trim();
+      if(!name){ toast("先填小园丁的名字哦"); inp.focus(); return; }
+      setup.childName = name; setup.step = 2; render();
+    };
+    inp.onkeydown = function(e){ if(e.key==="Enter") document.getElementById("next1").click(); };
+  }else if(setup.step===2){
+    document.querySelectorAll("[data-pet]").forEach(function(b){
+      b.onclick = function(){
+        setup.petType = b.getAttribute("data-pet");
+        setup.petName = document.getElementById("petName").value;
+        render();
+      };
+    });
+    document.getElementById("back2").onclick = function(){ setup.step=1; render(); };
+    document.getElementById("next2").onclick = function(){
+      var name = document.getElementById("petName").value.trim();
+      if(!name){ toast("给宠物起个名字吧"); document.getElementById("petName").focus(); return; }
+      setup.petName = name; setup.step = 3; render();
+    };
+  }else{
+    document.getElementById("back3").onclick = function(){ collectSetupTpls(); setup.step=2; render(); };
+    document.getElementById("setupAdd").onclick = function(){
+      var name = document.getElementById("setupNewName").value.trim();
+      if(!name){ toast("先填作业名称"); return; }
+      collectSetupTpls();
+      setup.templates.push({name:name, reward:clamp(parseInt(document.getElementById("setupNewReward").value)||30,0,500), checked:true});
+      render();
+    };
+    document.getElementById("finishSetup").onclick = function(){
+      collectSetupTpls();
+      var chosen = setup.templates.filter(function(t){ return t.checked && t.name; });
+      if(chosen.length===0){ toast("至少勾选一项今天的作业哦"); return; }
+      S.child.name = setup.childName;
+      S.pet = {type:setup.petType, name:setup.petName, fullness:80, mood:80};
+      S.sunshine = 100;
+      S.taskTemplates = setup.templates.filter(function(t){return t.name;})
+        .map(function(t){ return {id:uid(), name:t.name, reward:t.reward}; });
+      S.tasks = chosen.map(function(t){ return {id:uid(), name:t.name, reward:t.reward, status:"pending", date:todayStr()}; });
+      S.date = todayStr();
+      S.setupDone = true;
+      record("🌻", setup.childName+" 的花园建好啦，守卫宠物是"+petOf(setup.petType).emoji+setup.petName);
+      setup = null; view = "home";
+      save(); render();
+      toast("🎉 花园建好啦！写完作业得阳光，守住花园！");
+      fanfare(); confetti();
+      if(!storageOK) setTimeout(function(){ toast("⚠️ 当前环境不能保存数据，下载单文件版到本机使用可正常保存"); }, 3400);
+    };
+  }
+}
+
+/* ---------- 定时刷新僵尸位置（不打断输入） ---------- */
+function tickField(){
+  if(!S.setupDone) return;
+  var before = S.sunshine;
+  zombieCheck(false);
+  var bar = document.getElementById("zombieBar");
+  if(bar){
+    var p = zombieProgress(), pct = Math.round(p*100);
+    bar.style.width = pct+"%";
+    var pctEl = document.getElementById("zombiePct"); if(pctEl) pctEl.textContent = pct+"%";
+    var z = document.getElementById("zombieEl"); if(z) z.style.left = (82 - p*46)+"%";
+    var pg = document.getElementById("petGuard"); if(pg) pg.style.left = (34 + p*10)+"%";
+  }
+  if(S.sunshine !== before && view==="home") render();
+  save();
+}
+
+/* ---------- 启动 ---------- */
+load();
+crossDay();
+save();
+render();
+zombieCheck(true);
+setInterval(tickField, 30000);
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden){ crossDay(); zombieCheck(true); render(); }
+});
+</script>
+</body>
+</html>
