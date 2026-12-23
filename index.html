@@ -225,7 +225,7 @@ function defaultState(){
     ],
     redemptions:[],
     zombie:{retreat:0, maxToday:0, gentleWarned:false},
-    settings:{pin:"1234", startTime:"17:00", endTime:"20:00", gentleMode:false, parentConfirm:false, sound:true, pomoFocus:25, pomoBreak:5},
+    settings:{pin:"", startTime:"17:00", endTime:"20:00", gentleMode:false, parentConfirm:false, sound:true, pomoFocus:25, pomoBreak:5},
     stats:{completed:0, earned:0},
     bonusDate:"", records:[]
   };
@@ -383,8 +383,28 @@ function closeModal(){ document.getElementById("modalBg").classList.remove("show
 document.getElementById("modalBg").addEventListener("click", function(e){ if(e.target===this) closeModal(); });
 
 function askPin(title, onOk){
+  var needsSetup = !S.settings.pin || S.settings.pin === "1234";
+  if(needsSetup){
+    openModal('<h3>🔐 首次设置家长 PIN</h3>'+
+      '<p class="muted">请家长先设置一个 4–8 位数字 PIN，之后进入家长页和确认兑换都要用它。请不要使用 1234。</p>'+
+      '<input type="password" id="pinInput" inputmode="numeric" autocomplete="new-password" placeholder="新 PIN">'+
+      '<input type="password" id="pinInput2" inputmode="numeric" autocomplete="new-password" placeholder="再输入一次" style="margin-top:10px">'+
+      '<div class="row" style="margin-top:14px"><button class="btn-primary grow" id="pinOk">设置并继续</button>'+
+      '<button class="btn-soft grow" id="pinCancel">取消</button></div>');
+    var inp = document.getElementById("pinInput"); inp.focus();
+    var inp2 = document.getElementById("pinInput2");
+    function setupSubmit(){
+      if(!/^\d{4,8}$/.test(inp.value) || inp.value === "1234"){ toast("PIN 要是 4–8 位数字，且不能是 1234"); inp.focus(); beep(200,.2); return; }
+      if(inp.value !== inp2.value){ toast("两次输入的 PIN 不一样"); inp2.focus(); beep(200,.2); return; }
+      S.settings.pin = inp.value; save(); closeModal(); toast("🔐 家长 PIN 已设置，请记好"); onOk();
+    }
+    document.getElementById("pinOk").onclick = setupSubmit;
+    document.getElementById("pinCancel").onclick = closeModal;
+    inp2.onkeydown = function(e){ if(e.key==="Enter") setupSubmit(); };
+    return;
+  }
   openModal('<h3>🔐 '+esc(title)+'</h3>'+
-    '<p class="muted">请输入家长 PIN（默认 1234，可在家长页修改）</p>'+
+    '<p class="muted">请输入家长 PIN</p>'+
     '<input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="PIN">'+
     '<div class="row" style="margin-top:14px"><button class="btn-primary grow" id="pinOk">确认</button>'+
     '<button class="btn-soft grow" id="pinCancel">取消</button></div>');
@@ -819,7 +839,7 @@ function recordsHtml(){
 function parentHtml(){
   if(!parentUnlocked){
     return '<section class="card" style="text-align:center"><h2>👨‍👩‍👧 家长专区</h2>'
-      + '<p class="muted">作业模板、奖励、时间窗、存档都在这里，需要家长 PIN 才能进入（默认 1234）。</p>'
+      + '<p class="muted">作业模板、奖励、时间窗、存档都在这里，需要家长 PIN 才能进入；首次进入请家长先设置 PIN。</p>'
       + '<button class="btn-primary" id="unlockBtn" style="font-size:18px;min-width:200px">🔐 输入 PIN 进入</button></section>';
   }
   var submitted = S.tasks.filter(function(t){return t.status==="submitted";});
@@ -977,7 +997,7 @@ function bindParent(){
   };
   document.getElementById("changePin").onclick = function(){
     var a = document.getElementById("newPin").value, b = document.getElementById("newPin2").value;
-    if(!/^\d{4,8}$/.test(a)){ toast("PIN 要是 4–8 位数字"); return; }
+    if(!/^\d{4,8}$/.test(a) || a==="1234"){ toast("PIN 要是 4–8 位数字，且不能是 1234"); return; }
     if(a!==b){ toast("两次输入的 PIN 不一样"); return; }
     S.settings.pin = a; save(); toast("🔐 PIN 已修改，请记好新 PIN"); render();
   };
@@ -1089,7 +1109,7 @@ function setupHtml(){
       + '<div class="row"><button class="btn-soft grow" id="back2">⬅ 上一步</button>'
       + '<button class="btn-primary grow" id="next2" style="font-size:18px">下一步 ➜</button></div>';
   }else{
-    body = '<h2>勾选今天的作业 📝</h2><p class="muted">每完成一项得对应阳光，名称和阳光都能改；之后家长可在「家长」页管理模板（默认 PIN 1234）。</p>'
+    body = '<h2>勾选今天的作业 📝</h2><p class="muted">每完成一项得对应阳光，名称和阳光都能改；之后家长可在「家长」页管理模板，首次进入家长页时会设置 PIN。</p>'
       + '<div id="setupTpls">' + setup.templates.map(function(t,i){
           return '<div class="tpl-row"><label><input type="checkbox" data-tpl-check="'+i+'"'+(t.checked?' checked':'')+'>'
             + '<input type="text" data-tpl-name="'+i+'" value="'+esc(t.name)+'"></label>'
